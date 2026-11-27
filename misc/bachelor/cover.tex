@@ -12,11 +12,14 @@
   \vspace{10mm}
   
   \ifnum\reportStyle=0  
-		\zihao{1}\textbf{\ziju{0.12}\songti{本\hspace{5mm}科\hspace{5mm}生\hspace{5mm}毕\hspace{5mm}业\hspace{5mm}论\hspace{5mm}文（设计）}}
+		% 文字后必须显式 \par 结束段落：\ziju 会在行尾留下未配平的弹性胶，
+		% 若由后面的 minipage 代为断段，这段胶会被算进行宽，居中的文字整体左移约 3.6mm
+		\zihao{1}\textbf{\ziju{0.12}\songti{本\hspace{5mm}科\hspace{5mm}生\hspace{5mm}毕\hspace{5mm}业\hspace{5mm}论\hspace{5mm}文（设计）}}\par
 	\vspace{25mm}
   \else  
 		\zihao{1}\textbf{\ziju{0.12}\songti{本\hspace{5mm}科\hspace{5mm}生\hspace{5mm}专\hspace{5mm}业\hspace{5mm}实\hspace{5mm}践\hspace{5mm}报\hspace{5mm}告}}  \\
-		\zihao{1}\textbf{\ziju{0.12}\songti{（专业实践{\reportStyle}）}}
+		% 同上：显式 \par，否则 \ziju 的行尾胶会把这一行推离中线约 3.7mm
+		\zihao{1}\textbf{\ziju{0.12}\songti{（专业实践{\reportStyle}）}}\par
 	\vspace{11mm}
   \fi
   

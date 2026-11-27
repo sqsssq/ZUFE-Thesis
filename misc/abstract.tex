@@ -7,7 +7,11 @@
 \vspace*{-10mm}
 
 \begin{center}
-  \heiti\zihao{3}\textmd{\ifcsdef{thesisTitleAbs}{\thesisTitleAbs}{\thesisTitle}}
+  % 题名后必须显式 \par 结束段落：行尾的换行会留下一个空格，紧随其后的
+  % \vspace 在 hmode 触发 \@esphack，吞掉该空格及其胶的一半，整行因此
+  % 偏移约 0.7mm（三种学位的中英文摘要题名均受影响）。\par 让段落在
+  % \vspace 之前结束，居中恢复精确。
+  \heiti\zihao{3}\textmd{\ifcsdef{thesisTitleAbs}{\thesisTitleAbs}{\thesisTitle}}\par
   \vspace{2mm}
   \ifhaveSubTitle
   \begin{spacing}{1.2}
@@ -47,7 +51,8 @@
 
 \begin{spacing}{0.95}
   \centering
-  \zihao{3}\textbf{\thesisTitleEN}
+  % 同中文题名：显式 \par，避免 \vspace 在 hmode 吞掉行尾空格造成偏移
+  \zihao{3}\textbf{\thesisTitleEN}\par
   \vspace{2mm}
   \ifhaveSubTitle
   \begin{spacing}{1.2}
