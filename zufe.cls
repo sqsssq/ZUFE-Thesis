@@ -396,13 +396,41 @@
 
 % 封面字段内的副标题行：楷体小四，破折号前缀。
 % 五个连字符经 TeX 连字展开为「——」，与本科封面、摘要页的副标题前缀一致。
+% 与题目栏同宽（84mm）的 parbox 排版：支持用 \\ 手动断行，超宽时也会自动换行；
+% 早期用 \hbox 打包副标题，多行副标题会在 LR 模式下报错。
+%
+% 排版盒用 [b]、另用 [t] 盒量首行高度，两个盒子分工：
+%   * 排版盒 [b] 让参考点落在末行基线，n 行副标题的高度是 (n-1) 行距 + 首行高，
+%     深度始终只有末行自身的约 1pt。行距全部进 height，字段块随之升高。
+%   * 间距盒 [t] 的高度恰好是首行基线以上的高度，供下面的间距公式使用。
+% 早期排版盒也用 [t]，则 n 行副标题的高度恒等于首行高、多出的 (n-1) 行全落进深度；
+% 而 tabular 单元格的深度受 \maxdepth 限制，超出的部分既撑不高行距、也撑不高字段块，
+% 于是「作者姓名」一行被前面的行数吃掉——副标题 0→3 行时，题名下划线到「作者姓名」
+% 标签的间距从 43.6pt 缩到 16.1pt。改用 [b] 后各行数下该间距恒定（实测 46.2/47.2/46.5pt），
+% 多出的行由字段块整体上移吸收，不再压缩姓名行。
+%
+% 行距同样取 \zufe@titlebaseline，多行副标题与多行主标题的占位一致——主标题
+% 最多 4 行、副标题最多 3 行、合计不超过 5 行时，任意分配都能由字段上方的
+% 可压缩留白吸收，不会把「完成日期」挤到第二页。
 % 副标题与末行主标题的基线距离取 \zufe@titlebaseline，与主标题自身换行的行距一致：
-% 先排副标题，再按「目标基线距 - 末行主标题深度 - 副标题行高」补足竖向间距。
+% 先排副标题，再按「目标基线距 - 末行主标题深度 - 副标题首行高度」补足竖向间距。
 \newbox\zufe@subtitlebox
+\newbox\zufe@subtitlefirst
 \newcommand{\zufeCoverSubField}[1]{%
   \par
-  \setbox\zufe@subtitlebox\hbox{\kaishu\zihao{-4}-----#1}%
-  \vspace{\dimexpr\zufe@titlebaseline-\prevdepth-\ht\zufe@subtitlebox\relax}%
+  \setbox\zufe@subtitlefirst\hbox{\parbox[t]{84mm}{%
+    \parindent\z@
+    \centering
+    \kaishu\zihao{-4}\selectfont
+    \baselineskip=\zufe@titlebaseline\relax
+    -----#1}}%
+  \setbox\zufe@subtitlebox\hbox{\parbox[b]{84mm}{%
+    \parindent\z@
+    \centering
+    \kaishu\zihao{-4}\selectfont
+    \baselineskip=\zufe@titlebaseline\relax
+    -----#1}}%
+  \vspace{\dimexpr\zufe@titlebaseline-\prevdepth-\ht\zufe@subtitlefirst\relax}%
   \centerline{\box\zufe@subtitlebox}%
 }
 
