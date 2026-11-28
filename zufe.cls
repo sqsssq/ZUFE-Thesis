@@ -536,9 +536,12 @@
 
 \renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
 
+% 目录项与书签复用 \chapter* 自己生成的锚点（chapter*.N，位于标题上方、正文区顶端），
+% 不要再补 \phantomsection：它在标题排完之后另起一个锚点（section*.N），目录和书签
+% 因此指向标题下方，点击后会丢掉标题上方的阅读空间，与有编号章节的跳转位置不一致。
+% \chapter* 生成锚点时已把 \@currentHref 设为全局，紧随其后的 \addcontentsline 直接沿用。
 \newcommand{\unnumchapter}[1]{
   \chapter*{\vskip 10bp\textmd{#1} \vskip -6bp}
-  \phantomsection
   \addcontentsline{toc}{chapter}{#1}
   \setcounter{section}{0}
 }
@@ -567,7 +570,6 @@
   \setcounter{table}{0}%
   \setcounter{equation}{0}%
   \chapter*{\vskip 10bp\textmd{附录\thechapter~~~~#1} \vskip -6bp}%
-  \phantomsection
   \addcontentsline{toc}{chapter}{附录\thechapter~~~~#1}%
 }
 

@@ -23,8 +23,8 @@
 \vspace*{0mm}
 
 {\let\clearpage\relax \chapter*{\textmd{}}}
-% 加入目录
-\phantomsection
+% 加入目录：复用 \chapter* 生成的锚点，不要补 \phantomsection
+% （它在标题之后另起锚点，目录和书签会跳到标题下方，见 zufe.cls 的 \unnumchapter）
 \addcontentsline{toc}{chapter}{摘~~~~要}
 
 \vspace*{-12mm}
@@ -64,7 +64,7 @@
 \vspace*{0mm}
 
 {\let\clearpage\relax \chapter*{\zihao{-3}\textmd{}\vskip -3bp}}
-\phantomsection
+% 同上：沿用 \chapter* 的锚点，不补 \phantomsection
 \addcontentsline{toc}{chapter}{Abstract}
 
 \setstretch{1.53}
