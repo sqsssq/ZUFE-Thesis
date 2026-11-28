@@ -14,6 +14,8 @@
 
 本科模板支持毕业论文与专业实践报告（由 `chapters/basicinfo.tex` 中的 `reportStyle` 控制），该变量**仅在本科下有效**；硕士、博士模板不使用 `reportStyle`。
 
+专业实践报告（`reportStyle` 为 `1` 或 `2`）会在文末自动附一页对应的《浙江财经大学本科专业实践 1 / 2 评阅单》，学院、学生姓名、题目取自 `chapters/basicinfo.tex`。「指导教师意见」栏印 `chapters/basicinfo.tex` 的 `\mentorOpinion`，格式固定为宋体、小四、首行缩进 2 字符、行距 20 磅、两端对齐，篇幅不限；内容不足 6 行时整段下移一行再起排，满 6 行起顶格。把该命令留空，这一栏就是空白表，供指导教师手写。评阅单是照校方原表重排的单页 A4，不依赖任何外部 PDF。匿名版本不输出此页（评阅单要预填姓名与学院）；不需要时把 `main.tex` 中的 `\zufeMakePracticeReview` 注释掉即可。
+
 匿名（盲审）版本可追加 `anony` 选项，例如 `\documentclass[master,anony]{zufe}`。该选项会一并处理以下内容，无需再手动组合 `noprovenance` 或删页：
 
 - 校徽、中英文校名、学校代码替换为匿名占位（`XX大学` / `XX UNIVERSITY` / `XXXXX`）
@@ -127,6 +129,7 @@ latexmk -pdfxe main.tex
 | `fonts`         | 自备字体目录，通常为空。商业字体**不含再分发授权**，不随仓库提供；模板会优先使用本机系统字体，仅当某字体命令不渲染生僻字时，才按 [`fonts/README.md`](fonts/README.md) 放入字体文件 |
 | `InitFile`      | 封面、Logo 等初始化资源，按学位类型分目录（`bachelor/`、`master/`、`doctor/`），通常不用修改 |
 | `misc`          | 封面、声明页、摘要、参考文献等特殊页面；`bachelor/`、`master/`、`doctor/` 存放各学位专属页面，`abstract.tex`、`reference.tex` 为各学位共用，通常不用修改 |
+| `misc/bachelor/practice_review.tex` | 本科专业实践 1 / 2 的评阅单，`reportStyle` 为 1 或 2 时自动附在文末 |
 | `docs`          | 学校指导手册等说明文档，仅供格式参考。内容为 **2022 届本科**版本，可能与学校最新要求不一致，**以学校发布的现行文件为准** |
 | `LICENSE`       | 开源许可证                                                  |
 

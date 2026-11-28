@@ -1,0 +1,254 @@
+% 专业实践评阅单（本科）
+% 按学校《浙江财经大学本科专业实践 1 / 2 评阅单》重排为单页 A4：双线外框、
+% 四行栏格、纵向栏目标签。所有尺寸逐一取自校方原表（单位 bp，原点在页面
+% 左上角），打印后可与原表对齐，直接与论文一起装订。
+%
+% 学院、学生姓名、题目取自 chapters/basicinfo.tex，成绩、评语、签名等栏目
+% 留给评阅流程手写。由 \zufeMakePracticeReview 在 reportStyle 为 1 / 2 时引入；
+% 匿名（盲审）版本不输出本页——评阅单要预填学院与姓名，与匿名要求冲突。
+% 不需要本页时，把 main.tex 中的 \zufeMakePracticeReview 注释掉即可。
+
+\clearpage
+\thispagestyle{empty}%
+\begingroup
+\setlength{\parindent}{0pt}%
+\songti
+\makeatletter
+
+% 外框为双线，线宽 0.48bp，两条线相距 0.96bp
+\def\zufeRV@line{0.48bp}%
+\def\zufeRV@fol{84.95bp}%   外框 左
+\def\zufeRV@for{510.95bp}%  外框 右
+\def\zufeRV@fot{135.59bp}%  外框 上
+\def\zufeRV@fub{719.99bp}%  外框 下
+\def\zufeRV@fil{85.91bp}%   内框 左
+\def\zufeRV@fir{509.99bp}%  内框 右
+\def\zufeRV@fit{136.55bp}%  内框 上
+\def\zufeRV@fib{719.03bp}%  内框 下
+% 栏格分隔线
+\def\zufeRV@hA{173.99bp}%   第一行（学院 / 学生姓名）下边线
+\def\zufeRV@hB{227.27bp}%   第二行（题目）下边线
+\def\zufeRV@hC{555.35bp}%   第三行（指导教师意见）下边线
+\def\zufeRV@vA{120.47bp}%   纵向标签栏右边线（题目及以下各行）
+\def\zufeRV@vB{155.51bp}%   第一行「学院」栏右边线
+\def\zufeRV@vC{345.59bp}%   第一行「学生姓名」栏左边线
+\def\zufeRV@vD{407.27bp}%   第一行「学生姓名」栏右边线
+% 纵向标签的基线间距，与校方原表实测一致
+\def\zufeRV@labelspacing{23.4bp}%
+% 主标题末行到副标题首行的基线距，取本科封面的实测值 17.4bp 略紧一点
+\def\zufeRV@subgap{16.4bp}%
+% 「指导教师意见」正文：宋体小四（12bp）、固定行距 20bp、首行缩进 2 字符。
+% 缩进取 2em 而不是写死 24bp——\parindent 对中文按字宽算，换字号时会跟着变。
+\def\zufeRV@opinionindent{2em}%
+\def\zufeRV@opinionsize{12bp}%
+\def\zufeRV@opinionleading{20bp}%
+% 意见栏的可用区：单元格从标签栏右边线 120.47bp 到内框右边线 509.99bp，
+% 内宽 389.52bp。左右各留 8bp 内边距，文字块宽 373.52bp，水平居中于
+% 单元格中点 315.23bp，两端的 8bp 是均匀的。
+%
+% 早期按 x=309.0bp 摆、宽取 381bp：左缘算到 118.5bp，比栏线还靠左 1.97bp，
+% 正是文字压到边框上的原因。宽高都必须由单元格尺寸推算，不能凭视觉估。
+\def\zufeRV@opmargin{8bp}%
+\def\zufeRV@opcenter{315.23bp}%
+\def\zufeRV@opinionwidth{\dimexpr 509.99bp-120.47bp-2\zufeRV@opmargin\relax}%
+% 文字块上缘：默认贴栏顶留 8bp（与左右内边距一致）。
+% 内容不足 \zufeRV@richlines 行时，额外空出一行——上边距加一个行距。
+% 用「默认上边距 + 一个行距」表达，而不是写死 28bp，改行距时自动跟随。
+\def\zufeRV@optexttop{-235.27bp}%
+\def\zufeRV@richlines{6}%
+\def\zufeRV@opinionspare{-255.27bp}% 235.27 + 20（行距）= 一行空档后的上缘
+% 底部给「签名」让位（签名基线 524.1bp、栏底线 555.35bp），可用高度到 515bp
+\def\zufeRV@opinionheight{279.7bp}%
+
+% 纵向标签：逐字排成一列。\baselineskip 必须在 \selectfont 之后设置——
+% \fontsize 的第二个参数本身就会写 \baselineskip，先设会被它覆盖掉。
+% \lineskiplimit 取负值，强制各行都用 \baselineskip，相邻两字的基线距
+% 因此恒为 \zufeRV@labelspacing，不随字号变化。
+\newcommand{\zufeRV@vlabel}[1]{%
+  \vbox{%
+    \fontsize{12bp}{14.4bp}\selectfont
+    \baselineskip=\zufeRV@labelspacing
+    \lineskip=0pt \lineskiplimit=-\maxdimen
+    #1}}
+
+% 三个可预填字段（学院、学生姓名、题目）先在这里排成固定尺寸的盒子，
+% tikzpicture 内只负责把盒子摆到坐标上。
+%
+% 不能把排版留在 tikzpicture 里做：那里的 \selectfont 传不进 \parbox，
+% 盒子会以 \nullfont 排出（日志表现为 Missing character ... in font nullfont），
+% 中文靠 xeCJK 的字体族尚能显示，拉丁字符与全部纵向间距直接丢失。
+% \pgfinterruptpicture 也不能用——它会把当前字体栈一并复位，量出的盒子是 0 宽。
+%
+% \zufeRV@fitbox{宽}{高上限}{内容} 把内容排进给定尺寸：先按 12bp 排，
+% 超高逐磅降到 8bp，仍超高才整体纵向缩放。常用题目都停在 12bp，
+% 只有极端长的标题才走缩放。块内 \sloppy 让长串字母数字靠胶拉伸折行。
+\newsavebox{\zufeRV@box}%
+\newcount\zufeRV@size
+\newlength{\zufeRV@leading}%
+\setlength{\zufeRV@leading}{14.4bp}%
+\newcommand{\zufeRV@fitbox}[3]{%
+  \zufeRV@size=12
+  \zufeRV@fitloop{#1}{#2}{#3}}
+\newcommand{\zufeRV@fitloop}[3]{%
+  \sbox{\zufeRV@box}{\parbox{#1}{%
+    \centering\sloppy
+    \fontsize{\the\zufeRV@size bp}{\zufeRV@leading}\selectfont
+    #3}}%
+  \ifdim\dimexpr\ht\zufeRV@box+\dp\zufeRV@box\relax>#2\relax
+    \ifnum\zufeRV@size>8
+      \advance\zufeRV@size by -1
+      \zufeRV@fitloop{#1}{#2}{#3}%
+    \else
+      \setbox\zufeRV@box\hbox{\resizebox*{!}{#2}{\usebox{\zufeRV@box}}}%
+    \fi
+  \fi}
+
+% 题目栏内容：主标题随后折行；有副标题时换楷体。
+% 与封面、摘要页「主标题宋体、副标题楷体」的约定一致。
+%
+% 副标题接在主标题之后另起一段，用 \baselineskip 把两行拉到与封面相同的
+% 间距（封面基线距 17.4bp、墨迹间距 6.6bp）。\par 之后排版器按上一段末行的
+% 深度加 \baselineskip 定位，把这个值压到 16.4bp 即可。主标题折成 1 行与
+% 折成 2 行实测分别为 6.84bp 与 6.48bp，相差 0.36bp，来自末行字面深度的
+% 正常浮动，肉眼不可辨。
+%
+% 早期写法在这里加 \vspace{2bp}，实得 24.5bp，明显过松：主标题 21bp 的行距
+% 与末行深度都叠了进去。改 \\[...] 也不稳，它只是相对末行深度的额外量，
+% 标题折行数一变间距就跟着变（实测 6.5bp 与 1.4bp 两种结果）。
+\newcommand{\zufeRV@title}{%
+  \thesisTitle
+  \ifhaveSubTitle
+    \par\baselineskip=\zufeRV@subgap
+    {\kaishu\fontsize{10.5bp}{15bp}\selectfont\thesisSubTitle}%
+  \fi}
+
+% 「指导教师意见」正文。这一栏是整页唯一由用户提供的长文本，
+% 版面要求就是宋体、小四、首行缩进 2 字符、固定行距 20 磅——四条都写死，
+% 不套用上面 \zufeRV@fitbox 的自动缩字号：评语缩字号会破坏「小四」这条要求。
+%
+% 行距用 \fontsize{12bp}{20bp} 表达：\fontsize 的第二个参数直接成为
+% \baselineskip，正好是「固定行距 20 磅」。再用 \lineskiplimit=-\maxdimen
+% 让相邻两行永远走 \baselineskip，不因某行更高（含标点、英文、行内公式）
+% 而被 \lineskip 顶开。
+%
+% 对齐方式为两端对齐，即 LaTeX 的默认值，这里不做任何对齐设置：每行左右
+% 两端都顶到文本块边界，只有末行按自然宽度靠左。不用 \raggedright 或
+% \RaggedRight——那会把行末留白留成参差的右边界，与表格栏的方正版式不合。
+%
+% 高度由 \zufeRV@opinionheight 卡住：装得下就整体下移排，装不下时
+% 仍多则整块等比压缩，保证不越过栏线、也不压到下面的「签名」。
+%
+% 垂直位置按篇幅自适应：行数不足 \zufeRV@richlines 时上缘下移一行，
+% 内容较少时不至于紧贴栏顶；达到该行数后顶格起排。
+% 行数由盒子高度反推，不额外数行——本栏行距固定 20bp、且已用
+% \lineskiplimit 强制每行都走这条行距，所以「高度 / 行距」就是行数。
+% 用 \numexpr 的截断除法取整：盒子高度还会带上末行的深度，直接除会多算
+% 一行（例如 2 行的盒子约 30bp，除 20bp 得 1 而不是 2），故先把余数补上。
+% 另加 1/2 行的容差，避免深度略大时把 6 行误判成 7 行。
+\newsavebox{\zufeRV@opinionbox}%
+\newlength{\zufeRV@opinionh}%
+\newcount\zufeRV@lines
+\newcommand{\zufeRV@opiniontext}{%
+  \fontsize{\zufeRV@opinionsize}{\zufeRV@opinionleading}\selectfont
+  \baselineskip=\zufeRV@opinionleading
+  \lineskiplimit=-\maxdimen \lineskip=0pt
+  \parindent=\zufeRV@opinionindent
+  \mentorOpinion}
+\newcommand{\zufeRV@setopinion}{%
+  \sbox{\zufeRV@opinionbox}{%
+    \parbox{\zufeRV@opinionwidth}{\zufeRV@opiniontext}}%
+  \setlength{\zufeRV@opinionh}{\dimexpr\ht\zufeRV@opinionbox+\dp\zufeRV@opinionbox\relax}%
+  % 行数 = round(高度 / 行距)；纯文本段落的上下深度加起来不超过一行，
+  % 故四舍五入即可得到实际行数。先把各长度换成裸数值（\number），
+  % \numexpr 只做整数运算。
+  \zufeRV@lines=\numexpr
+    (\number\dimexpr\zufeRV@opinionh\relax
+     +\number\dimexpr\zufeRV@opinionleading\relax/2)
+    /(\number\dimexpr\zufeRV@opinionleading\relax)\relax
+  \ifnum\zufeRV@lines<\zufeRV@richlines
+    \let\zufeRV@optexttop\zufeRV@opinionspare
+  \fi
+  \ifdim\zufeRV@opinionh>\zufeRV@opinionheight
+    \setbox\zufeRV@opinionbox\hbox{%
+      \resizebox*{!}{\zufeRV@opinionheight}{\usebox{\zufeRV@opinionbox}}}%
+  \fi}
+
+% 预填字段各存一个盒子：学院、学生姓名在表格第一行（高 30bp），
+% 题目在第二行（高 46bp、行距放宽到 21bp）。标题块行距比常规松，
+% 多行题目才排得开，因此单独设 \zufeRV@leading。
+\newsavebox{\zufeRV@deptbox}%
+\newsavebox{\zufeRV@namebox}%
+\newsavebox{\zufeRV@titlebox}%
+\zufeRV@fitbox{186bp}{30bp}{\deptName}%
+\setbox\zufeRV@deptbox=\hbox{\usebox{\zufeRV@box}}%
+\zufeRV@fitbox{98bp}{30bp}{\yourName}%
+\setbox\zufeRV@namebox=\hbox{\usebox{\zufeRV@box}}%
+\setlength{\zufeRV@leading}{21bp}%
+\zufeRV@fitbox{378bp}{46bp}{\zufeRV@title}%
+\setbox\zufeRV@titlebox=\hbox{\usebox{\zufeRV@box}}%
+% 未设置 \mentorOpinion 时（默认空）留空表，不出错
+\providecommand{\mentorOpinion}{}%
+\zufeRV@setopinion
+
+\begin{tikzpicture}[remember picture, overlay, x=1bp, y=1bp, line width=\zufeRV@line]
+  \coordinate (zufeRV@o) at (current page.north west);
+  % 双线外框
+  \draw ([xshift=\zufeRV@fol, yshift=-\zufeRV@fot]zufeRV@o)
+        rectangle ([xshift=\zufeRV@for, yshift=-\zufeRV@fub]zufeRV@o);
+  \draw ([xshift=\zufeRV@fil, yshift=-\zufeRV@fit]zufeRV@o)
+        rectangle ([xshift=\zufeRV@fir, yshift=-\zufeRV@fib]zufeRV@o);
+  % 横线
+  \foreach \rvY in {\zufeRV@hA, \zufeRV@hB, \zufeRV@hC}{%
+    \draw ([xshift=\zufeRV@fil, yshift=-\rvY]zufeRV@o) --
+          ([xshift=\zufeRV@fir, yshift=-\rvY]zufeRV@o);}
+  % 竖线：第一行的三条栏线，加上题目起左侧的纵向标签栏
+  \foreach \rvX in {\zufeRV@vB, \zufeRV@vC, \zufeRV@vD}{%
+    \draw ([xshift=\rvX, yshift=-\zufeRV@fit]zufeRV@o) --
+          ([xshift=\rvX, yshift=-\zufeRV@hA]zufeRV@o);}
+  \draw ([xshift=\zufeRV@vA, yshift=-\zufeRV@hA]zufeRV@o) --
+        ([xshift=\zufeRV@vA, yshift=-\zufeRV@fib]zufeRV@o);
+
+  % 表题：黑体 18bp，居中于页面
+  \node[anchor=base] at ([xshift=299.04bp, yshift=-94.9bp]zufeRV@o) {%
+    \fontsize{18bp}{21.6bp}\selectfont\heiti
+    浙江财经大学本科专业实践\hspace{0.25em}\reportStyle\hspace{0.25em}评阅单};
+
+  % 第一行：表头「学　院」（中间是一个全角空档）与「学生姓名」
+  \node[anchor=center] at ([xshift=120.71bp, yshift=-155.27bp]zufeRV@o) {%
+    \fontsize{12bp}{14.4bp}\selectfont 学\hspace{1em}院};
+  \node[anchor=center] at ([xshift=376.43bp, yshift=-155.27bp]zufeRV@o) {%
+    \fontsize{12bp}{14.4bp}\selectfont 学生姓名};
+  \node[anchor=center] at ([xshift=250.55bp, yshift=-155.27bp]zufeRV@o)
+    {\usebox{\zufeRV@deptbox}};
+  \node[anchor=center] at ([xshift=458.63bp, yshift=-155.27bp]zufeRV@o)
+    {\usebox{\zufeRV@namebox}};
+
+  % 纵向栏目标签。三栏的纵向位置取自原表实测值——原表并非几何居中，
+  % 按实测值摆放才能与原表逐字对齐。
+  \node[anchor=center] at ([xshift=103.19bp, yshift=-200.63bp]zufeRV@o) {%
+    \zufeRV@vlabel{\hbox{题}\hbox{目}}};
+  \node[anchor=center] at ([xshift=103.19bp, yshift=-393.1bp]zufeRV@o) {%
+    \zufeRV@vlabel{\hbox{指}\hbox{导}\hbox{教}\hbox{师}\hbox{意}\hbox{见}}};
+  \node[anchor=center] at ([xshift=103.19bp, yshift=-648.7bp]zufeRV@o) {%
+    \zufeRV@vlabel{\hbox{学}\hbox{院}\hbox{意}\hbox{见}}};
+
+  % 题目栏（内容已在 tikzpicture 之外排好）
+  \node[anchor=center] at ([xshift=315.23bp, yshift=-200.63bp]zufeRV@o)
+    {\usebox{\zufeRV@titlebox}};
+
+  % 指导教师意见：水平方向以单元格中点对齐（\zufeRV@opcenter，左右内边距相等），
+  % 竖直方向从栏顶内缘起排（north 锚点）
+  \node[anchor=north] at ([xshift=\zufeRV@opcenter, yshift=\zufeRV@optexttop]zufeRV@o)
+    {\usebox{\zufeRV@opinionbox}};
+
+  % 两处「签名」与表下说明：位置沿用原表
+  \node[anchor=base] at ([xshift=392.95bp, yshift=-524.1bp]zufeRV@o) {%
+    \fontsize{12bp}{14.4bp}\selectfont 签名};
+  \node[anchor=base] at ([xshift=410.95bp, yshift=-699.8bp]zufeRV@o) {%
+    \fontsize{12bp}{14.4bp}\selectfont 签名};
+  \node[anchor=base west] at ([xshift=108.0bp, yshift=-759.7bp]zufeRV@o) {%
+    \fontsize{12bp}{14.4bp}\selectfont 注：本页前二栏由学生填写};
+\end{tikzpicture}%
+\makeatother
+\endgroup
+\clearpage

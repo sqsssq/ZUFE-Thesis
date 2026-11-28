@@ -606,6 +606,17 @@
     \fi
   \fi}
 
+% 专业实践评阅单：仅本科专业实践报告（reportStyle=1/2）且实名时输出
+% 评阅单要预填学院与学生姓名，匿名（盲审）版本与之一并省略
+\newcommand{\zufeMakePracticeReview}{%
+  \ifanony\else
+    \ifzufeBachelor
+      \ifnum\reportStyle=0 \else
+        \input{misc/bachelor/practice_review}%
+      \fi
+    \fi
+  \fi}
+
 % 是否输出致谢：本科专业实践报告（reportStyle!=0）与匿名（盲审）版本不输出，其余均输出
 % 致谢普遍包含导师、同门与课题组信息，盲审版按惯例隐去
 \newif\ifzufeIncludeAcknowledgement
