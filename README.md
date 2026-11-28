@@ -1,4 +1,4 @@
-<div align=center><img src="InitFile/bachelor/schoolLogo.png" width="20%"><br /><img src="https://img.shields.io/badge/Thesis-ZUFE-brightgreen">&nbsp;<a href="https://github.com/sqsssq/ZUFE-Thesis/releases/latest"><img src="https://img.shields.io/badge/release-2.0.2-blue" alt="release"></a>&nbsp;<img src="https://img.shields.io/badge/engine-XeLaTeX-blueviolet">&nbsp;<img src="https://img.shields.io/badge/license-MIT-lightgrey">&nbsp;<a href="https://github.com/sqsssq/ZUFE-Thesis/stargazers"><img src="https://img.shields.io/github/stars/sqsssq/ZUFE-Thesis?color=yellow&label=Stars" alt="Stars"></a></div>
+<div align=center><img src="InitFile/bachelor/schoolLogo.png" width="20%"><br /><img src="https://img.shields.io/badge/Thesis-ZUFE-brightgreen">&nbsp;<a href="https://github.com/sqsssq/ZUFE-Thesis/releases/latest"><img src="https://img.shields.io/badge/release-2.1.0-blue" alt="release"></a>&nbsp;<img src="https://img.shields.io/badge/engine-XeLaTeX-blueviolet">&nbsp;<img src="https://img.shields.io/badge/license-MIT-lightgrey">&nbsp;<a href="https://github.com/sqsssq/ZUFE-Thesis/stargazers"><img src="https://img.shields.io/github/stars/sqsssq/ZUFE-Thesis?color=yellow&label=Stars" alt="Stars"></a></div>
 
 # ZUFE-Thesis
 
@@ -14,7 +14,7 @@
 
 本科模板支持毕业论文与专业实践报告（由 `chapters/basicinfo.tex` 中的 `reportStyle` 控制），该变量**仅在本科下有效**；硕士、博士模板不使用 `reportStyle`。
 
-专业实践报告（`reportStyle` 为 `1` 或 `2`）会在文末自动附一页对应的《浙江财经大学本科专业实践 1 / 2 评阅单》，学院、学生姓名、题目取自 `chapters/basicinfo.tex`。「指导教师意见」栏印 `chapters/basicinfo.tex` 的 `\mentorOpinion`，格式固定为宋体、小四、首行缩进 2 字符、行距 20 磅、两端对齐，篇幅不限；内容不足 6 行时整段下移一行再起排，满 6 行起顶格。把该命令留空，这一栏就是空白表，供指导教师手写。评阅单是照校方原表重排的单页 A4，不依赖任何外部 PDF。匿名版本不输出此页（评阅单要预填姓名与学院）；不需要时把 `main.tex` 中的 `\zufeMakePracticeReview` 注释掉即可。
+专业实践报告（`reportStyle` 为 `1` 或 `2`）会在文末自动附一页对应的《浙江财经大学本科专业实践 1 / 2 评阅单》，学院、学生姓名、题目取自 `chapters/basicinfo.tex`。「指导教师意见」栏印 `chapters/basicinfo.tex` 的 `\mentorOpinion`，格式固定为宋体、小四、首行缩进 2 字符、行距 20 磅、两端对齐，篇幅不限；内容不足 6 行时整段下移一行再起排，满 6 行起顶格。该命令**默认留空**（宏体内只有一行占位注释），开箱即是一张空白表，供指导教师手写；把评语填在注释处即排版打印，无需改动其它地方。评阅单是照校方原表重排的单页 A4，不依赖任何外部 PDF。匿名版本不输出此页（评阅单要预填姓名与学院）；不需要时把 `main.tex` 中的 `\zufeMakePracticeReview` 注释掉即可。
 
 匿名（盲审）版本可追加 `anony` 选项，例如 `\documentclass[master,anony]{zufe}`。该选项会一并处理以下内容，无需再手动组合 `noprovenance` 或删页：
 
@@ -46,14 +46,14 @@
 
 ### 获取模板
 
-推荐从 [Releases](https://github.com/sqsssq/ZUFE-Thesis/releases/latest) 下载**当前稳定版 `v2.0.2`**，附件说明如下：
+推荐从 [Releases](https://github.com/sqsssq/ZUFE-Thesis/releases/latest) 下载**当前稳定版 `v2.1.0`**，附件说明如下：
 
 | 附件 | 说明 |
 | --- | --- |
-| `ZUFE-Thesis-2.0.2.zip` | 完整模板，解压后在根目录编译即可 |
-| `ZUFE-Thesis-2.0.2.pdf` | 该版本的编译结果预览，供对照格式使用 |
+| `ZUFE-Thesis-2.1.0.zip` | 完整模板，解压后在根目录编译即可 |
+| `ZUFE-Thesis-2.1.0.pdf` | 该版本的编译结果预览，供对照格式使用 |
 
-`v2.0.2` 修正四个摘要标签（`摘要：`、`关键词：`、`Abstract:`、`Key words:`）与正文之间多出的空格，升级无需改动论文内容，但摘要页排版会有细微变化，见 [CHANGELOG.md](CHANGELOG.md) 的 v2.0.2 节。
+`v2.1.0` 为本科专业实践报告新增文末评阅单，并修正封面、摘要题名与硕博多行副标题的排版偏差，升级无需改动论文内容，见 [CHANGELOG.md](CHANGELOG.md) 的 v2.1.0 节。
 
 > **⚠️ v2.0.0 是破坏性变更版本。** 若论文中用过 `\mystsong`、`\mystkaiti`、`\xihei`，请分别改为
 > `\songti`、`\kaishu`、`\heiti`，否则编译报 `Undefined control sequence`。即使没用到这三个命令，
@@ -262,7 +262,7 @@ latexmk -pdfxe main.tex
 
 ## 更新历史
 
-当前稳定版为 **v2.0.2**，发布于 2026-11-03。本版为补丁版本：修正中文 `摘要：`、`关键词：` 与英文 `Abstract:`、`Key words:` 四个标签与正文之间多出的空格，升级无需改动论文内容，但摘要页排版会有细微变化。详见 [Releases](https://github.com/sqsssq/ZUFE-Thesis/releases/tag/v2.0.2) 与 [CHANGELOG.md](CHANGELOG.md)。
+当前稳定版为 **v2.1.0**，发布于 2026-11-28。本版为功能版本：本科专业实践报告（`reportStyle` 为 `1` 或 `2`）在文末自动附一页《浙江财经大学本科专业实践 1 / 2 评阅单》，「指导教师意见」栏印 `chapters/basicinfo.tex` 的 `\mentorOpinion`；同时修正本科封面类别文字与中英文摘要题名的居中偏移、硕博封面多行副标题压缩姓名行，以及无编号标题的目录与书签跳转位置。升级无需改动论文内容，但封面与摘要页排版有细微变化。详见 [Releases](https://github.com/sqsssq/ZUFE-Thesis/releases/tag/v2.1.0) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 前一个功能版本 **v2.0.0** 是**破坏性变更版本**：不再随仓库与 Release 附件分发商业字体，`\mystsong`、`\mystkaiti`、`\xihei` 三个命令移除，五个字体命令改为优先使用系统字体。用过这三个命令的论文需分别改为 `\songti`、`\kaishu`、`\heiti`。详见 [Releases](https://github.com/sqsssq/ZUFE-Thesis/releases/tag/v2.0.0) 与 [CHANGELOG.md](CHANGELOG.md)。
 
